@@ -423,11 +423,11 @@ function analyzeOffer(text) {
 const COPY = {
   en: {
     verdicts: {
-      high: { title: "🚩 High scam risk — do not pay or share documents",
+      high: { title: "High scam risk. Do not pay or share documents",
         explain: "This message matches multiple known job-scam patterns. Treat it as fraudulent unless the company proves otherwise through its official website. Do not transfer money, share OTPs, or send identity documents." },
-      medium: { title: "⚠️ Borderline — verify carefully before proceeding",
+      medium: { title: "Borderline. Verify carefully before proceeding",
         explain: "Some signals look legitimate and some look risky. This could be a small, informal employer — or a scammer copying one. Verify the company independently before sharing documents or accepting." },
-      low: { title: "✅ Looks legitimate — still do a final check",
+      low: { title: "Looks legitimate. Still do a final check",
         explain: "Few scam signals were found and the message shows signs of a real hiring process. That is reassuring, not a guarantee: confirm the offer on the company's official careers page before you accept." },
     },
     checklistTitle: "Safe next steps",
@@ -457,11 +457,11 @@ const COPY = {
   },
   hi: {
     verdicts: {
-      high: { title: "🚩 High scam risk — paise mat do, documents mat bhejo",
+      high: { title: "High scam risk. Paise mat do, documents mat bhejo",
         explain: "Ye message kai known job-scam patterns se match karta hai. Jab tak company apni official website se prove na kare, isse fraud hi samjho. Paise transfer mat karo, OTP ya identity documents bilkul mat bhejo." },
-      medium: { title: "⚠️ Borderline hai — aage badhne se pehle achhe se verify karo",
+      medium: { title: "Borderline hai. Aage badhne se pehle achhe se verify karo",
         explain: "Kuch signals sahi lagte hain, kuch risky. Ye ek chhoti informal company bhi ho sakti hai — ya uski copy karne wala scammer bhi. Documents bhejne ya offer accept karne se pehle company ko khud verify karo." },
-      low: { title: "✅ Legit lag raha hai — phir bhi final check kar lo",
+      low: { title: "Legit lag raha hai. Phir bhi final check kar lo",
         explain: "Scam signals bahut kam mile aur message mein real hiring process ke signs hain. Ye achha sign hai, guarantee nahi: accept karne se pehle company ke official careers page par offer confirm kar lo." },
     },
     checklistTitle: "Safe next steps",
@@ -577,7 +577,7 @@ if (typeof document !== "undefined") {
     const text = textarea.value.trim();
     const error = $("input-error");
     if (text.length < 40) {
-      error.textContent = "Please paste a longer message (at least a few lines) so the model has enough evidence to judge.";
+      error.textContent = "Paste a longer message, at least a few lines, so there is enough evidence to judge.";
       error.hidden = false;
       textarea.focus();
       return;
@@ -592,14 +592,14 @@ if (typeof document !== "undefined") {
 
   function render(result, text) {
     const panel = $("verdict-panel");
-    panel.className = "panel verdict-panel level-" + result.level;
+    panel.className = "sheet verdict-sheet level-" + result.level;
     $("gauge-score").textContent = result.risk;
     $("gauge-desc").textContent = "Scam risk score " + result.risk + " out of 100, " + result.level + " risk";
-    const arcLength = 276.5; // pi * r (r=88) for the semicircle
+    const arcLength = 184; // length of the straight meter line in the stamp
     requestAnimationFrame(() => {
       $("gauge-arc").style.strokeDashoffset = String(arcLength * (1 - result.risk / 100));
-      $("bar-ml").style.width = Math.round(result.mlProbability * 100) + "%";
-      $("bar-rules").style.width = Math.round(result.ruleScore * 100) + "%";
+      $("bar-ml").style.transform = "scaleX(" + result.mlProbability + ")";
+      $("bar-rules").style.transform = "scaleX(" + result.ruleScore + ")";
     });
     $("bar-ml-value").textContent = Math.round(result.mlProbability * 100) + "%";
     $("bar-rules-value").textContent = Math.round(result.ruleScore * 100) + "%";
@@ -615,7 +615,7 @@ if (typeof document !== "undefined") {
     $("verdict-explain").textContent = copy.verdicts[result.level].explain;
     $("checklist-heading").textContent = copy.checklistTitle;
     $("checklist").innerHTML = copy.checklist[result.level]
-      .map((item) => '<li><span class="box" aria-hidden="true">✓</span><span>' + item + "</span></li>")
+      .map((item) => '<li><span>' + item + "</span></li>")
       .join("");
   }
 
@@ -626,7 +626,7 @@ if (typeof document !== "undefined") {
           + escapeHtml(CATEGORY_LABELS[c] || c) + "</span>").join("")
       : "";
     // Legend swatch colors mirror the <mark> palette in styles.css.
-    const swatches = { fee: "#fca5a5", docs: "#fdba74", urgency: "#fde68a", pay: "#f9a8d4", nointerview: "#c4b5fd", contact: "#93c5fd", link: "#67e8f9", spam: "#fda4af", legit: "#6ee7b7" };
+    const swatches = { fee: "#f3c1b8", docs: "#f0d3ae", urgency: "#efe0a8", pay: "#ecc9d8", nointerview: "#d8cfee", contact: "#bfd4ea", link: "#bfe0dd", spam: "#f2c4c4", legit: "#c4e2cc" };
     document.querySelectorAll(".legend-swatch").forEach((el, i) => { el.style.background = swatches[cats[i]] || "#ccc"; });
     $("evidence-box").innerHTML = result.matches.length
       ? highlightEvidence(text, result.matches)
@@ -654,7 +654,7 @@ if (typeof document !== "undefined") {
 
   function renderBreakdown(fired) {
     if (!fired.length) {
-      $("breakdown").innerHTML = '<p class="breakdown-empty">No rules fired. The score comes from the ML model alone — paste the sender address and links for a fuller check.</p>';
+      $("breakdown").innerHTML = '<p class="breakdown-empty">No rules fired. The score comes from the text model alone. Paste the sender address and links for a fuller check.</p>';
       return;
     }
     const sorted = fired.slice().sort((a, b) => Math.abs(b.points) - Math.abs(a.points));

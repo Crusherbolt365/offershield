@@ -12,7 +12,7 @@ Every placement season, the same forwards circulate in student WhatsApp groups: 
 ## What it does
 OfferShield analyzes any pasted job offer, internship message, email or WhatsApp forward and returns:
 
-- A **0–100 scam-risk score** with an animated SVG gauge and a color-coded verdict: high risk / borderline / looks legitimate
+- A **0–100 scam-risk score** presented as a verdict stamp: high risk / borderline / looks legitimate
 - **Evidence highlighting** — suspicious phrases marked directly in the user's text, color-coded by category (advance fee, documents/OTP, urgency, unrealistic pay, no interview, chat-only contact, suspicious links, scam phrasing, legitimacy cues) with a legend
 - **Extracted signals**: sender email domain type (company domain vs. free mail), links including shortened ones, phone numbers, WhatsApp/Telegram contact, and money amounts mentioned
 - A **feature breakdown** showing every rule that fired, its point contribution, and a plain-language explanation of why it matters
@@ -28,7 +28,7 @@ Two cooperating engines in vanilla JavaScript, no frameworks and no build step:
 1. **A multinomial Naive Bayes classifier implemented from scratch** — word unigrams + bigrams, Laplace smoothing — trained in the browser at page load on an embedded labeled corpus of 240 synthetic job-offer messages (120 scam / 120 legitimate) generated from varied templates with slot-filling and a fixed random seed, making results fully reproducible. Because raw Naive Bayes log-odds saturate at 0/1 on long messages, I added **temperature calibration** so genuinely mixed messages get intermediate probabilities instead of false certainty.
 2. **A transparent weighted rule engine** covering advance-fee asks, document/OTP requests, no-interview selection, unrealistic pay (with amount parsing, so a normal ₹18,000 stipend doesn't false-fire), urgency, WhatsApp/Telegram-only contact, shortened links, free-mail senders and classic scam phrasing — balanced by legitimacy cues like a real interview process, company-domain sender, formal offer terms and explicit no-fee statements.
 
-The final score blends both: **55% ML probability + 45% rule score**. The UI is semantic HTML + modern CSS (dark theme, responsive, keyboard-accessible, system fonts — zero external requests). Pure logic is factored so it can be unit-tested in Node; the test suite verifies corpus determinism, held-out accuracy, sample verdict bands, signal extraction and XSS-safe highlighting.
+The final score blends both: **55% ML probability + 45% rule score**. The UI is semantic HTML + CSS with an examiner's-desk design — paper and ink neutrals, serif headlines, evidence marked like a highlighter pen, and the score as a rubber stamp (responsive, keyboard-accessible, system fonts, zero external requests). The redesign followed the unslop skill by Damir Sokolovsky (@heydamir), CC BY 4.0. Pure logic is factored so it can be unit-tested in Node; the test suite verifies corpus determinism, held-out accuracy, sample verdict bands, signal extraction and XSS-safe highlighting.
 
 ## Challenges we ran into
 - **Calibration:** the first version scored the borderline sample at 90/100 (ML saturated at 100%), and after softening the sample it flipped to 23/100. Naive Bayes' independence assumption makes it wildly overconfident on long texts. Temperature-scaling the log-odds fixed this properly: the borderline sample now lands at 56/100 with the ML component at 48% — genuinely undecided, which is the honest answer for a mixed message.

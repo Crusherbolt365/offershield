@@ -12,8 +12,8 @@ Job-offer scams specifically target students and first-time job seekers: fake "s
 
 OfferShield analyzes the message **entirely in the browser** (nothing is uploaded) and returns:
 
-- A **0–100 scam-risk score** with an animated gauge and a color-coded verdict (high / borderline / looks legitimate)
-- **Evidence highlighting** — the exact suspicious phrases marked in your own text, color-coded by category with a legend
+- A **0–100 scam-risk score** shown as a verdict stamp (high / borderline / looks legitimate)
+- **Evidence highlighting** — the exact suspicious phrases marked in your own text like a highlighter pen, one color per category, with a legend
 - **Extracted signals** — sender email domain type (company vs. free mail), links (including shortened ones), phone numbers, chat-app contact, and money amounts mentioned
 - A **feature breakdown** — every rule that fired, its point contribution, and a plain-language explanation
 - A **safe-next-steps checklist** tailored to the verdict level
@@ -86,3 +86,7 @@ offershield/
 - Screenshot/OCR input so students can check WhatsApp screenshots directly
 - Regional-language explanations beyond Hinglish
 - A shareable "verdict card" students can forward to warn friends about the same scam
+
+## Design
+
+The interface follows an examiner's-desk direction: paper and ink neutrals, a serif for headlines and the evidence document, mono for scores, and color reserved for the evidence marks and the verdict stamp. The redesign followed the unslop skill by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), CC BY 4.0; see `UNSLOP-AUDIT.md`.
